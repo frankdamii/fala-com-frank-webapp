@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materiales de Clase - Fala com Frank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Source Sans Pro', sans-serif; }
+        :root { --french-blue: #0055A4; --spanish-red: #C8102E; }
+        .login-container, .library-container { transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out; }
+        .hidden-section { opacity: 0; transform: scale(0.95); pointer-events: none; position: absolute; }
+        .visible-section { opacity: 1; transform: scale(1); pointer-events: auto; position: static; }
+        #password-input.error { animation: shake 0.5s; border-color: #ef4444; }
+        @keyframes shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); } 30%, 50%, 70% { transform: translateX(-4px); } 40%, 60% { transform: translateX(4px); } }
+        .pdf-preview-card { transition: all 0.3s ease; }
+        .pdf-preview-card:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <!-- Login Section -->
+    <div id="login-container" class="login-container visible-section w-full max-w-md">
+        <div class="bg-white p-8 md:p-12 rounded-2xl shadow-2xl text-center">
+            <a href="index.html" class="inline-block mb-6">
+                <h1 class="text-3xl font-bold" style="color: var(--french-blue);"><span style="color: var(--spanish-red);">F</span>ala com <span style="color: var(--spanish-red);">F</span>rank</h1>
+            </a>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Acceso a Materiales</h2>
+            <p class="text-gray-500 mb-6">Introduce la clave para acceder a la biblioteca.</p>
+            <form id="login-form">
+                <input type="password" id="password-input" placeholder="Tu contraseña..." class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-center text-lg tracking-widest focus:outline-none focus:border-blue-500 transition-colors">
+                <p id="error-message" class="text-red-500 text-sm mt-2 h-5"></p>
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 mt-4 rounded-lg hover:bg-blue-700 transition-colors">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Library Section (Hidden by default) -->
+    <div id="library-container" class="library-container hidden-section w-full max-w-7xl mx-auto px-4 py-12">
+        <header class="text-center mb-12">
+            <a href="index.html">
+                <h1 class="text-4xl font-bold" style="color: var(--french-blue);"><span style="color: var(--spanish-red);">F</span>ala com <span style="color: var(--spanish-red);">F</span>rank</h1>
+            </a>
+            <h2 class="text-3xl font-bold text-gray-800 mt-2">Biblioteca de Materiales</h2>
+        </header>
+
+        <main class="space-y-16">
+            <!-- Carpeta de Español -->
+            <section id="spanish-folder">
+                <div class="flex items-center gap-4 mb-6">
+                    <i data-lucide="folder" class="w-10 h-10" style="color: var(--spanish-red);"></i>
+                    <h3 class="text-3xl font-bold text-gray-700">2F - Curso Español</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Ejemplo de PDF 1 -->
+                    <a href="URL_DE_TU_PDF_1.pdf" target="_blank" class="pdf-preview-card block bg-white rounded-xl overflow-hidden shadow-lg">
+                        <div class="bg-red-100 h-40 flex items-center justify-center">
+                            <i data-lucide="file-text" class="w-16 h-16 text-red-500"></i>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-bold text-lg">Guía de Conversación</h4>
+                            <p class="text-sm text-gray-500">Módulo 1 - Saludos</p>
+                        </div>
+                    </a>
+                    <!-- Ejemplo de PDF 2 -->
+                    <a href="URL_DE_TU_PDF_2.pdf" target="_blank" class="pdf-preview-card block bg-white rounded-xl overflow-hidden shadow-lg">
+                        <div class="bg-red-100 h-40 flex items-center justify-center">
+                            <i data-lucide="file-text" class="w-16 h-16 text-red-500"></i>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-bold text-lg">Ejercicios de Gramática</h4>
+                            <p class="text-sm text-gray-500">Verbos Ser y Estar</p>
+                        </div>
+                    </a>
+                    <!-- Añade más PDFs aquí -->
+                </div>
+            </section>
+
+            <!-- Carpeta de Francés -->
+            <section id="french-folder">
+                <div class="flex items-center gap-4 mb-6">
+                    <i data-lucide="folder" class="w-10 h-10" style="color: var(--french-blue);"></i>
+                    <h3 class="text-3xl font-bold text-gray-700">2F - Curso Francés</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Ejemplo de PDF 3 -->
+                    <a href="URL_DE_TU_PDF_3.pdf" target="_blank" class="pdf-preview-card block bg-white rounded-xl overflow-hidden shadow-lg">
+                        <div class="bg-blue-100 h-40 flex items-center justify-center">
+                            <i data-lucide="file-text" class="w-16 h-16 text-blue-500"></i>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-bold text-lg">Le Vocabulaire Quotidien</h4>
+                            <p class="text-sm text-gray-500">La Maison et La Famille</p>
+                        </div>
+                    </a>
+                    <!-- Añade más PDFs aquí -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="materials.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fala com Frank - Clases de Español y Francés</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://www.paypal.com/sdk/js?client-id=AX4UpKr1a8p-mC-1n-pF93ovArmf8YvK_rKWfPHJiZqix5FK8FEkBEHVsD6EjfYuUxoVezDmH2TvSYQB&currency=USD"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Source Sans Pro', sans-serif; scroll-behavior: smooth; }
+        :root { --french-blue: #0055A4; --spanish-red: #C8102E; }
+        .hero-bg { background-color: var(--french-blue); background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.2)), radial-gradient(circle at 1px 1px, rgba(255,255,255,0.15) 1px, transparent 0); background-size: 30px 30px; }
+        .step { display: none; animation: fadeIn 0.5s; }
+        .step.active { display: block; }
+        .btn { padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 700; text-align: center; transition: all 0.3s; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 7px 10px rgba(0,0,0,0.1); }
+        .btn-primary { background-color: var(--spanish-red); color: white; }
+        .btn-primary:hover { background-color: #a50d25; }
+        .btn-secondary { background-color: #e2e8f0; color: #2d3748; }
+        .btn-secondary:hover { background-color: #cbd5e0; }
+        .fade-in-section { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
+        .fade-in-section.is-visible { opacity: 1; transform: translateY(0); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .lang-switcher img { width: 30px; cursor: pointer; border-radius: 50%; border: 2px solid transparent; transition: all 0.3s; }
+        .lang-switcher img.active, .lang-switcher img:hover { border-color: #facc15; transform: scale(1.1); }
+        
+        /* Modal Styles */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(4px); opacity: 0; transition: opacity 0.3s ease-in-out; pointer-events: none; }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-content { background: white; padding: 2rem; border-radius: 1rem; max-width: 90%; width: 600px; max-height: 90vh; overflow-y: auto; position: relative; transform: scale(0.95); transition: transform 0.3s ease-in-out; }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .modal-close { position: absolute; top: 1rem; right: 1rem; background: #f1f5f9; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; }
+        .modal-close:hover { background: #e2e8f0; transform: rotate(90deg); }
+
+        #materials-content.locked { filter: blur(8px); pointer-events: none; opacity: 0.5; }
+        
+        /* Chatbot Styles */
+        #chatbot-container{position:fixed;bottom:2rem;right:2rem;z-index:1000}#chatbot-toggle{background-color:var(--french-blue);color:white;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 15px rgba(0,0,0,0.2);cursor:pointer;transition:transform .3s ease-in-out}#chatbot-toggle:hover{transform:scale(1.1) rotate(15deg)}#chatbot-window{position:absolute;bottom:80px;right:0;width:350px;height:450px;background-color:white;border-radius:1rem;box-shadow:0 5px 20px rgba(0,0,0,0.2);display:flex;flex-direction:column;overflow:hidden;transform:scale(.95) translateY(10px);opacity:0;transition:all .3s ease-in-out;pointer-events:none}#chatbot-window.open{transform:scale(1) translateY(0);opacity:1;pointer-events:all}#chat-messages{flex-grow:1;padding:1rem;overflow-y:auto;display:flex;flex-direction:column;gap:.75rem}.chat-message{padding:.75rem 1rem;border-radius:1rem;max-width:85%;line-height:1.4;word-wrap:break-word;}.bot-message{background-color:#eef2ff;color:#1f2937;align-self:flex-start;border-bottom-left-radius:.25rem}.user-message{background-color:var(--french-blue);color:white;align-self:flex-end;border-bottom-right-radius:.25rem}#chat-input-container{border-top:1px solid #e2e8f0;padding:.5rem;display:flex;background:#f9fafb}#chat-input{flex-grow:1;border:none;padding:.5rem;outline:none;background:transparent}#chat-send{background:none;border:none;color:var(--french-blue);cursor:pointer;padding:.5rem;border-radius:50%;transition:background-color .2s}#chat-send:hover{background-color:#eef2ff}
+        .faq-button { background-color: white; border: 1px solid var(--french-blue); color: var(--french-blue); padding: 0.5rem 1rem; border-radius: 1rem; cursor: pointer; transition: all 0.2s; margin-top: 0.25rem; }
+        .faq-button:hover { background-color: var(--french-blue); color: white; }
+
+        /* Payment Logos */
+        .payment-option img { height: 32px; transition: transform 0.3s; }
+        .payment-option:hover img { transform: scale(1.1); }
+        
+        /* Star Rating */
+        .star-rating { display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 1rem; }
+        .star-rating svg {
+    color: #d1d5db;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 2rem; /* Usar width/height para SVG */
+    height: 2rem;
+}
+.star-rating svg:hover,
+.star-rating svg.active {
+    color: #facc15;
+    transform: scale(1.2);
+}
+
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Navbar -->
+    <nav class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold" style="color: var(--french-blue);">
+                <span style="color: var(--spanish-red);">F</span>ala com <span style="color: var(--spanish-red);">F</span>rank
+            </a>
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#cursos" class="text-gray-600 hover:text-gray-900" data-translate-key="nav_courses">Cursos</a>
+                <a href="#" onclick="openModal('about-us-modal')" class="text-gray-600 hover:text-gray-900" data-translate-key="nav_about">Sobre Nosotros</a>
+                <a href="materials.html" class="text-gray-600 hover:text-gray-900" data-translate-key="nav_materials">Materiales</a>
+                <a href="#" onclick="openModal('reviews-modal')" class="text-gray-600 hover:text-gray-900" data-translate-key="nav_reviews">Reseñas</a>
+            </div>
+            <div class="lang-switcher flex items-center space-x-3">
+                <img src="https://flagcdn.com/es.svg" alt="Español" onclick="setLanguage('es')" class="active">
+                <img src="https://flagcdn.com/fr.svg" alt="Français" onclick="setLanguage('fr')">
+                <img src="https://flagcdn.com/pt.svg" alt="Português" onclick="setLanguage('pt')">
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="hero-bg text-white">
+        <div class="container mx-auto px-6 py-20 text-center">
+            <h1 class="text-4xl md:text-6xl font-black tracking-tight" data-translate-key="hero_title"><span style="color: var(--spanish-red);">F</span>ala com <span style="color: var(--spanish-red);">F</span>rank</h1>
+            <p class="mt-4 text-lg md:text-xl text-blue-100" data-translate-key="hero_subtitle">Aprende español y/o francés de forma natural y directa con Frank.</p>
+            <a href="#inscripcion" class="mt-8 inline-block btn btn-primary text-lg" data-translate-key="hero_cta">¡Inscríbete Ya!</a>
+        </div>
+    </header>
+    
+    <!-- 20% Discount Banner -->
+    <section class="bg-yellow-300 text-yellow-900">
+        <div class="container mx-auto px-6 py-6 text-center flex items-center justify-center gap-4 animate-pulse">
+            <i data-lucide="gift" class="w-10 h-10"></i>
+            <p class="text-xl font-bold" data-translate-key="discount_banner">¡PROMOCIÓN ESPECIAL! Inscríbete en los dos cursos y obtén un 20% de descuento.</p>
+        </div>
+    </section>
+
+    <!-- Limited Slots Banner -->
+    <section class="bg-red-100 border-t-4 border-red-500 text-red-700 p-4" role="alert">
+        <div class="container mx-auto flex items-center justify-center gap-4">
+            <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+            <p class="text-xl font-bold" data-translate-key="limited_slots_banner">¡Atención! Las plazas son limitadas a 12 estudiantes para garantizar una enseñanza de calidad.</p>
+        </div>
+    </section>
+
+    <main class="container mx-auto px-6 py-16 space-y-24">
+        <!-- Cursos Section -->
+        <section id="cursos" class="fade-in-section">
+            <h2 class="text-3xl font-bold text-center mb-10" data-translate-key="courses_title">Nuestros Cursos - Módulo 1 (Iniciantes)</h2>
+            <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-red-600 transform hover:scale-105 transition-transform duration-300">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4" data-translate-key="course_es_title">Español para Iniciantes</h3>
+                    <p class="text-gray-600 mb-4" data-translate-key="course_es_desc">Aprende las bases para presentarte, tener conversaciones simples, moverte por la ciudad y mucho más. Pierde el miedo a hablar.</p>
+                </div>
+                <div class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-blue-800 transform hover:scale-105 transition-transform duration-300">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4" data-translate-key="course_fr_title">Francés para Iniciantes</h3>
+                    <p class="text-gray-600 mb-4" data-translate-key="course_fr_desc">Domina los fundamentos del francés para comunicarte en situaciones cotidianas, desde pedir en un restaurante hasta hablar de tus hobbies.</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Inscripción Section -->
+<!-- Inscripción Section (NUEVA VERSIÓN CON PAQUETES) -->
+<section id="inscripcion" class="fade-in-section">
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-8 md:p-12 border border-gray-200">
+        <h2 class="text-3xl font-bold text-center mb-2" data-translate-key="form_title">Formulario de Inscripción</h2>
+        <p class="text-center text-gray-600 mb-8" data-translate-key="form_subtitle">Completa los pasos para reservar tu plaza.</p>
+        
+        <div id="general-slots-info" class="text-center mb-6 p-4 bg-blue-100 text-blue-800 rounded-lg border border-blue-300">
+            <h3 class="font-bold text-lg">Plazas Totales Restantes:</h3>
+            <p><span id="total-slots-counter" class="font-black text-3xl">12</span> / 12</p>
+        </div>
+
+        <form id="registration-form">
+            <!-- Step 1: Elegir Paquete -->
+            <div id="step-1" class="step active">
+                <h3 class="text-xl font-semibold mb-4">Paso 1: Elige tu Paquete</h3>
+                <div id="package-options" class="grid md:grid-cols-1 gap-4">
+                    <!-- INICIO: AÑADE ESTE CÓDIGO -->
+        <div id="packages-loader" class="text-center py-10">
+            <svg class="animate-spin h-10 w-10 text-blue-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <p class="mt-4 text-gray-600 font-semibold">Cargando paquetes disponibles...</p>
+        </div>
+        <!-- FIN: AÑADE ESTE CÓDIGO -->
+
+    </div>
+    <div class="mt-8 text-right">
+        <button type="button" class="btn btn-primary" onclick="nextStep(2)">Siguiente</button>
+    </div>
+</div>
+                    <!-- Paquetes se cargarán aquí desde JS -->
+                </div>
+                <div class="mt-8 text-right">
+                    <button type="button" class="btn btn-primary" onclick="nextStep(2)">Siguiente</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Elegir Idioma(s) -->
+            <div id="step-2" class="step">
+                <h3 class="text-xl font-semibold mb-4">Paso 2: Elige tus Cursos</h3>
+                <div class="space-y-4">
+                    <label class="font-semibold">¿Qué idioma(s) quieres aprender?</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-red-50"><input type="checkbox" name="course" value="es" class="h-5 w-5 text-red-600"><span class="ml-3">Español</span></label>
+                        <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-blue-50"><input type="checkbox" name="course" value="fr" class="h-5 w-5 text-blue-800"><span class="ml-3">Francés</span></label>
+                    </div>
+                </div>
+                <div class="mt-8 flex justify-between">
+                    <button type="button" class="btn btn-secondary" onclick="prevStep(1)">Anterior</button>
+                    <button type="button" class="btn btn-primary" onclick="nextStep(3)">Siguiente</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Elegir Horario -->
+            <div id="step-3" class="step">
+                <h3 class="text-xl font-semibold mb-4">Paso 3: Elige tu Horario</h3>
+                <div id="schedule-options" class="space-y-6">
+                    <!-- Horarios se cargarán aquí desde JS -->
+                </div>
+                <div class="mt-8 flex justify-between">
+                    <button type="button" class="btn btn-secondary" onclick="prevStep(2)">Anterior</button>
+                    <button type="button" class="btn btn-primary" onclick="nextStep(4)">Siguiente</button>
+                </div>
+            </div>
+            
+            <!-- Step 4: Datos Personales -->
+            <div id="step-4" class="step">
+                <h3 class="text-xl font-semibold mb-4">Paso 4: Tus Datos</h3>
+                <div class="space-y-4">
+                    <div><label for="name" class="font-semibold">Nombre Completo</label><input type="text" id="name" required class="w-full mt-1 p-2 border rounded"></div>
+                    <div><label for="dob" class="font-semibold">Fecha de Nacimiento</label><input type="date" id="dob" required class="w-full mt-1 p-2 border rounded"></div>
+                    <div><label for="email" class="font-semibold">Correo Electrónico</label><input type="email" id="email" required class="w-full mt-1 p-2 border rounded"></div>
+                    <div><label for="phone" class="font-semibold">Teléfono (WhatsApp)</label><input type="tel" id="phone" required placeholder="+258..." class="w-full mt-1 p-2 border rounded"></div>
+                </div>
+                <div class="mt-8 flex justify-between">
+                    <button type="button" class="btn btn-secondary" onclick="prevStep(3)">Anterior</button>
+                    <button type="button" class="btn btn-primary" onclick="nextStep(5)">Siguiente</button>
+                </div>
+            </div>
+
+            <!-- Step 5: Resumen y Pago -->
+            <div id="step-5" class="step">
+                <h3 class="text-xl font-semibold mb-4">Paso 5: Resumen y Pago</h3>
+                <div id="summary" class="p-6 bg-gray-100 rounded-lg space-y-3 mb-6"></div>
+                <h4 class="font-semibold mb-3">Elige tu método de pago:</h4>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <!-- Opciones de pago (sin cambios) -->
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+
+                        <!-- eMola -->
+                        <div class="payment-option flex flex-col items-center justify-center p-6 border-2 border-gray-200 rounded-xl cursor-pointer transition-all duration-300 hover:border-orange-500 hover:shadow-xl hover:scale-105" data-method="eMola">
+                            <img src="https://placehold.co/120x50/FF6600/FFFFFF?text=eMola" alt="eMola Logo" class="h-10 object-contain">
+                            <span class="mt-3 font-bold text-gray-700">eMola</span>
+                        </div>
+                    
+                        <!-- M-Pesa -->
+                        <div class="payment-option flex flex-col items-center justify-center p-6 border-2 border-gray-200 rounded-xl cursor-pointer transition-all duration-300 hover:border-red-600 hover:shadow-xl hover:scale-105" data-method="Mpesa">
+                            <img src="https://placehold.co/120x50/FF0000/FFFFFF?text=M-Pesa" alt="M-Pesa Logo" class="h-10 object-contain">
+                            <span class="mt-3 font-bold text-gray-700">M-Pesa</span>
+                        </div>
+                    
+                        <!-- Conta Móvel -->
+                        <div class="payment-option flex flex-col items-center justify-center p-6 border-2 border-gray-200 rounded-xl cursor-pointer transition-all duration-300 hover:border-sky-500 hover:shadow-xl hover:scale-105" data-method="Conta Movel">
+                            <img src="https://placehold.co/120x50/00AEEF/FFFFFF?text=Conta+Móvel" alt="Conta Móvel Logo" class="h-10 object-contain">
+                            <span class="mt-3 font-bold text-gray-700">Conta Móvel</span>
+                        </div>
+                    
+                        <!-- Standard Bank -->
+                        <div class="payment-option flex flex-col items-center justify-center p-6 border-2 border-gray-200 rounded-xl cursor-pointer transition-all duration-300 hover:border-blue-800 hover:shadow-xl hover:scale-105 col-span-2 md:col-span-3" data-method="Standard Bank">
+                            <img src="https://placehold.co/180x50/004481/FFFFFF?text=Standard+Bank" alt="Standard Bank Logo" class="h-10 object-contain">
+                            <span class="mt-3 font-bold text-gray-700">Standard Bank</span>
+                        </div>
+                    
+                        <!-- PayPal -->
+                        <div class="payment-option flex flex-col items-center justify-center p-6 border-2 border-gray-200 rounded-xl cursor-pointer transition-all duration-300 hover:border-blue-700 hover:shadow-xl hover:scale-105 col-span-2 md:col-span-3" data-method="PayPal">
+                            <img src="https://placehold.co/180x50/0070BA/FFFFFF?text=PayPal" alt="PayPal Logo" class="h-10 object-contain">
+                            <span class="mt-3 font-bold text-gray-700">PayPal</span>
+                        </div>
+                    
+                    </div>
+                </div>
+                <div class="mt-8 flex justify-between">
+                    <button type="button" class="btn btn-secondary" onclick="prevStep(4)">Anterior</button>
+                </div>
+            </div>
+        </form>
+        <!-- Pantalla de confirmación (sin cambios) -->
+        <div id="confirmation" class="hidden ...">...</div>
+    </div>
+</section>
+
+        <!-- Waiting List Section (Initially Hidden) -->
+        <section id="waiting-list-section" class="fade-in-section hidden">
+            <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl p-8 md:p-12 border border-gray-200 text-center">
+                <i data-lucide="info" class="mx-auto w-16 h-16 text-red-500 mb-4"></i>
+                <h2 class="text-3xl font-bold text-red-600" data-translate-key="slots_full_title">¡Plazas Agotadas!</h2>
+                <p class="text-gray-600 my-4" data-translate-key="slots_full_text">Todas las plazas para este módulo han sido cubiertas. ¡Gracias por tu interés! Déjanos tus datos y te avisaremos en cuanto abramos un nuevo grupo.</p>
+                <form id="waiting-list-form" class="mt-6">
+                    <div class="space-y-4">
+                        <div><label for="waitlist-name" class="font-semibold" data-translate-key="form_name">Nombre Completo</label><input type="text" id="waitlist-name" required class="w-full mt-1 p-2 border rounded"></div>
+                        <div><label for="waitlist-email" class="font-semibold" data-translate-key="form_email">Correo Electrónico</label><input type="email" id="waitlist-email" required class="w-full mt-1 p-2 border rounded"></div>
+                    </div>
+                    <div class="mt-8"><button type="submit" class="btn btn-primary" data-translate-key="waitlist_submit">Apuntarme a la Lista de Espera</button></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Review Form Section -->
+        <section id="new-review" class="fade-in-section">
+            <h2 class="text-3xl font-bold text-center mb-4" data-translate-key="review_form_title">¡Deja tu Comentario!</h2>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-10" data-translate-key="review_form_subtitle">Si ya eres o fuiste estudiante, nos encantaría conocer tu opinión.</p>
+            <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+                <form id="review-form">
+                    <div class="star-rating">
+                        <i data-lucide="star" data-value="1"></i>
+                        <i data-lucide="star" data-value="2"></i>
+                        <i data-lucide="star" data-value="3"></i>
+                        <i data-lucide="star" data-value="4"></i>
+                        <i data-lucide="star" data-value="5"></i>
+                    </div>
+                    <input type="hidden" id="rating-value" value="0">
+                    <div class="mb-4"><label for="review-name" class="font-semibold" data-translate-key="review_name">Tu Nombre</label><input type="text" id="review-name" required class="w-full mt-1 p-2 border rounded"></div>
+                    <div class="mb-6"><label for="review-text" class="font-semibold" data-translate-key="review_comment">Tu Comentario</label><textarea id="review-text" required class="w-full mt-1 p-2 border rounded" rows="4"></textarea></div>
+                    <div class="text-center"><button type="submit" class="btn btn-primary" data-translate-key="review_submit">Enviar Comentario</button></div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-24">
+        <div class="container mx-auto px-6 py-12">
+            <div class="grid md:grid-cols-3 gap-12 items-center">
+                <div class="md:col-span-2">
+                    <h3 class="text-2xl font-bold mb-4" data-translate-key="footer_about_title">Sobre Mí y Mi Método</h3>
+                    <p class="text-gray-300" data-translate-key="footer_about_text">Soy Francisco (Frank) Engonga. Como hablante nativo, mi pasión es enseñar los idiomas como se viven, no como se leen en un libro. Mi método se centra en la conversación, la confianza y la aplicación práctica. ¡Mi objetivo es tu fluidez!</p>
+                </div>
+                <div class="flex justify-center">
+                    <!-- FRANK'S PHOTO: Replace the src with your hosted photo URL -->
+                    <img src="https://placehold.co/192x192/EFEFEF/333333?text=Frank" alt="Frank Engonga" class="w-48 h-48 object-cover rounded-full shadow-lg border-4 border-white">
+                </div>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8 mt-12 border-t border-gray-700 pt-8">
+                <div>
+                    <h4 class="font-bold text-lg mb-2 flex items-center gap-2"><i data-lucide="phone-call"></i><span data-translate-key="footer_contact">Contacto</span></h4>
+                    <p class="text-gray-300 pl-8">+258 85 228 2097</p>
+                    <p class="text-gray-300 pl-8 mt-1">srengonga@gmail.com</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-2 flex items-center gap-2"><i data-lucide="map-pin"></i><span data-translate-key="footer_location">Ubicación</span></h4>
+                    <p class="text-gray-300 pl-8">Polana Caniço A, <br>Rua Tenente General Matavele, N.º 27, 2º piso, <br>Maputo, Mozambique</p>
+                </div>
+                 <div>
+                    <h4 class="font-bold text-lg mb-2 flex items-center gap-2"><i data-lucide="clock"></i><span data-translate-key="footer_schedule">Horario</span></h4>
+                    <p class="text-gray-300 pl-8" data-translate-key="footer_days">Lunes a Jueves</p>
+                    <p class="text-gray-300 pl-8">09:00-11:00 y 17:00-19:00</p>
+                </div>
+            </div>
+            <div class="text-center mt-12 border-t border-gray-700 pt-6">
+                <p>&copy; 2025 Fala com Frank. <span data-translate-key="footer_rights">Todos los derechos reservados.</span></p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Modals -->
+    <div id="about-us-modal" class="modal-overlay"> <div class="modal-content"> <button onclick="closeModal('about-us-modal')" class="modal-close"><i data-lucide="x"></i></button> <h2 class="text-3xl font-bold mb-4" data-translate-key="about_title">Nuestra Misión</h2> <p class="text-gray-600" data-translate-key="about_text">En Fala com Frank, creemos que aprender un idioma es abrir una puerta a un nuevo mundo. Nuestra misión es ofrecer una formación lingüística accesible, flexible y, sobre todo, humana. Queremos que no solo aprendas a hablar, sino que te conectes con la cultura y la gente detrás del español y el francés.</p> </div> </div>
+    <div id="reviews-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button onclick="closeModal('reviews-modal')" class="modal-close"><i data-lucide="x"></i></button>
+            <section id="reviews">
+                <h2 class="text-3xl font-bold text-center mb-10" data-translate-key="reviews_title">Lo que dicen nuestros estudiantes</h2>
+                <!-- Contenedor para las reseñas dinámicas -->
+                <div id="reviews-container" class="grid md:grid-cols-1 gap-8">
+                    <!-- Las reseñas se cargarán aquí con JavaScript -->
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div id="chatbot-container">
+        <div id="chatbot-window">
+            <div class="p-4 text-white text-center rounded-t-lg" style="background-color: var(--french-blue);">
+                <h3 class="font-bold" data-translate-key="chat_title">Asistente Virtual</h3>
+                <p class="text-sm text-blue-100" data-translate-key="chat_subtitle">¿Cómo puedo ayudarte?</p>
+            </div>
+            <div id="chat-messages"></div>
+            <div id="chat-input-container">
+                <input type="text" id="chat-input" data-translate-key="chat_placeholder" placeholder="Escribe tu mensaje...">
+                <button id="chat-send"><i data-lucide="send" class="w-5 h-5"></i></button>
+            </div>
+        </div>
+        <div id="chatbot-toggle">
+            <i data-lucide="message-circle" class="w-8 h-8"></i>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button onclick="closeModal('payment-modal')" class="modal-close"><i data-lucide="x"></i></button>
+            <h3 id="modal-title" class="text-xl font-bold mb-4"></h3>
+            <div id="modal-content" class="text-gray-700 mb-6"></div>
+            <div id="paypal-button-container" class="mt-4"></div>
+            <div class="flex justify-end gap-4">
+                <button type="button" onclick="closeModal('payment-modal')" class="btn btn-secondary" data-translate-key="form_cancel">Cancelar</button>
+                <button type="button" id="modal-confirm" class="btn btn-primary" data-translate-key="form_confirm_payment">Confirmar Pago</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- INITIALIZATION ---
+        window.jsPDF = window.jspdf.jsPDF;
+        
+        // --- MODAL LOGIC ---
+        function openModal(modalId) { 
+    document.getElementById(modalId).classList.add('active'); 
+    if (modalId === 'reviews-modal') {
+        cargarResenas();
+    }
+}
+        function closeModal(modalId) { document.getElementById(modalId).classList.remove('active'); }
+
+        // --- TRANSLATION LOGIC ---
+        const translations = {
+            es: {
+                nav_courses: "Cursos", nav_about: "Sobre Nosotros", nav_materials: "Materiales", nav_services: "Otros Servicios", nav_reviews: "Reseñas",
+                hero_subtitle: "Aprende español y/o francés de forma natural y directa con Frank.",
+                discount_banner: "¡PROMOCIÓN ESPECIAL! Inscríbete en los dos cursos y obtén un 20% de descuento.",
+                limited_slots_banner: "¡Atención! Las plazas son limitadas a 12 estudiantes para garantizar una enseñanza de calidad.",
+                courses_title: "Nuestros Cursos - Módulo 1 (Iniciantes)", course_es_title: "Español para Iniciantes", course_es_desc: "Aprende las bases para presentarte, tener conversaciones simples, moverte por la ciudad y mucho más. Pierde el miedo a hablar.", course_fr_title: "Francés para Iniciantes", course_fr_desc: "Domina los fundamentos del francés para comunicarte en situaciones cotidianas, desde pedir en un restaurante hasta hablar de tus hobbies.",
+                about_title: "Nuestra Misión", about_text: "En Fala com Frank, creemos que aprender un idioma es abrir una puerta a un nuevo mundo. Nuestra misión es ofrecer una formación lingüística accesible, flexible y, sobre todo, humana. Queremos que no solo aprendas a hablar, sino que te conectes con la cultura y la gente detrás del español y el francés.",
+                form_title: "Formulario de Inscripción", form_subtitle: "Completa los pasos para reservar tu plaza.",
+                slots_available_title: "¡Date prisa! Plazas restantes:",
+                slots_full_title: "¡Plazas Agotadas!", slots_full_text: "Todas las plazas para este módulo han sido cubiertas. ¡Gracias por tu interés! Déjanos tus datos y te avisaremos en cuanto abramos un nuevo grupo.",
+                waitlist_submit: "Apuntarme a la Lista de Espera",
+                form_step1_title: "Paso 1: Tus Datos", form_name: "Nombre Completo", form_email: "Correo Electrónico", form_phone: "Teléfono (WhatsApp)", form_dob: "Fecha de Nacimiento",
+                form_step2_title: "Paso 2: Elige tus Cursos", form_select_lang: "¿Qué idioma(s) quieres aprender?", lang_es: "Español", lang_fr: "Francés", form_level: "¿Cuál es tu nivel actual?", level_beginner: "Soy principiante absoluto", level_basic: "Tengo conocimientos básicos",
+                form_step3_title: "Paso 3: Elige tu Horario",
+                form_step4_title: "Paso 4: Resumen y Pago", form_payment_method: "Elige tu método de pago:",
+                form_next: "Siguiente", form_prev: "Anterior", form_cancel: "Cancelar", form_confirm_payment: "Confirmar Pago",
+                conf_title: "¡Inscripción Completada!", conf_subtitle: "Hemos recibido tus datos. ¡Bienvenido/a a Fala com Frank!", conf_whatsapp: "Unirse a WhatsApp", conf_pdf: "Descargar PDF", conf_home_text: "Volver al Inicio",
+                materials_title: "Materiales de Clase", materials_subtitle: "Esta sección es exclusiva para estudiantes inscritos. Introduce la clave que te proporcionó Frank para acceder.", materials_placeholder: "Introduce tu clave...", materials_unlock: "Acceder", material1: "Guía de Conversación (ES)", material2: "Ejercicios de Audio (FR)", material3: "Videos de Práctica",
+                reviews_title: "Lo que dicen nuestros estudiantes",
+                review_form_title: "¡Deja tu Comentario!", review_form_subtitle: "Si ya eres o fuiste estudiante, nos encantaría conocer tu opinión.", review_name: "Tu Nombre", review_comment: "Tu Comentario", review_submit: "Enviar Comentario",
+                footer_about_title: "Sobre Mí y Mi Método", footer_about_text: "Soy Francisco (Frank) Engonga. Como hablante nativo, mi pasión es enseñar los idiomas como se viven, no como se leen en un libro. Mi método se centra en la conversación, la confianza y la aplicación práctica. ¡Mi objetivo es tu fluidez!",
+                footer_contact: "Contacto", footer_location: "Ubicación", footer_schedule: "Horario", footer_days: "Lunes a Jueves", footer_rights: "Todos los derechos reservados.",
+                chat_title: "Asistente Virtual", chat_subtitle: "¿Cómo puedo ayudarte?", chat_placeholder: "Escribe tu mensaje...",
+            },
+            fr: {
+                nav_courses: "Cours", nav_about: "À Propos", nav_materials: "Matériels", nav_reviews: "Avis",
+                hero_subtitle: "Apprenez l'espagnol et/ou le français de manière naturelle et directe avec Frank.",
+                discount_banner: "PROMOTION SPÉCIALE ! Inscrivez-vous aux deux cours et bénéficiez de 20% de réduction.",
+                limited_slots_banner: "Attention ! Les places sont limitées à 12 étudiants pour garantir un enseignement de qualité.",
+                courses_title: "Nos Cours - Module 1 (Débutants)", course_es_title: "Espagnol pour Débutants", course_es_desc: "Apprenez les bases pour vous présenter, avoir des conversations simples, vous déplacer en ville et bien plus encore. N'ayez plus peur de parler.", course_fr_title: "Français pour Débutants", course_fr_desc: "Maîtrisez les bases du français pour communiquer au quotidien, de la commande au restaurant à la discussion sur vos passe-temps.",
+                about_title: "Notre Mission", about_text: "Chez Fala com Frank, nous croyons qu'apprendre une langue, c'est ouvrir une porte sur un nouveau monde. Notre mission est d'offrir une formation linguistique accessible, flexible et surtout humaine. Nous voulons que vous appreniez non seulement à parler, mais aussi à vous connecter avec la culture et les gens derrière l'espagnol et le français.",
+                form_title: "Formulaire d'Inscription", form_subtitle: "Suivez les étapes pour réserver votre place.",
+                slots_available_title: "Dépêchez-vous ! Places restantes :",
+                slots_full_title: "Complet !", slots_full_text: "Toutes les places pour ce module ont été pourvues. Merci de votre intérêt ! Laissez-nous vos coordonnées et nous vous contacterons dès qu'un nouveau groupe sera ouvert.",
+                waitlist_submit: "M'inscrire sur la liste d'attente",
+                form_step1_title: "Étape 1 : Vos Coordonnées", form_name: "Nom Complet", form_email: "Adresse E-mail", form_phone: "Téléphone (WhatsApp)", form_dob: "Date de Naissance",
+                form_step2_title: "Étape 2 : Choisissez vos Cours", form_select_lang: "Quelle(s) langue(s) souhaitez-vous apprendre ?", lang_es: "Espagnol", lang_fr: "Français", form_level: "Quel est votre niveau actuel ?", level_beginner: "Je suis un débutant absolu", level_basic: "J'ai des connaissances de base",
+                form_step3_title: "Étape 3 : Choisissez votre Horaire",
+                form_step4_title: "Étape 4 : Résumé et Paiement", form_payment_method: "Choisissez votre mode de paiement :",
+                form_next: "Suivant", form_prev: "Précédent", form_cancel: "Annuler", form_confirm_payment: "Confirmer le Paiement",
+                conf_title: "Inscription Terminée !", conf_subtitle: "Nous avons bien reçu vos informations. Bienvenue chez Fala com Frank !", conf_whatsapp: "Rejoindre WhatsApp", conf_pdf: "Télécharger le PDF", conf_home_text: "Retour à l'accueil",
+                review_form_title: "Laissez votre commentaire !", review_form_subtitle: "Si vous êtes ou avez été étudiant, nous aimerions connaître votre avis.", review_name: "Votre Nom", review_comment: "Votre Commentaire", review_submit: "Envoyer le Commentaire",
+                footer_about_title: "À propos de moi et de ma méthode", footer_about_text: "Je suis Francisco (Frank) Engonga. En tant que locuteur natif, ma passion est d'enseigner les langues telles qu'elles sont vécues, et non telles qu'on les lit dans un livre. Ma méthode est axée sur la conversation, la confiance et l'application pratique. Mon objectif, c'est votre fluidité !",
+                footer_contact: "Contact", footer_location: "Emplacement", footer_schedule: "Horaire", footer_days: "Lundi à Jeudi", footer_rights: "Tous droits réservés.",
+                chat_title: "Assistant Virtuel", chat_subtitle: "Comment puis-je vous aider ?", chat_placeholder: "Écrivez votre message...",
+            },
+            pt: {
+                nav_courses: "Cursos", nav_about: "Sobre Nós", nav_materials: "Materiais", nav_reviews: "Avaliações",
+                hero_subtitle: "Aprenda espanhol e/ou francês de forma natural e direta com o Frank.",
+                discount_banner: "PROMOÇÃO ESPECIAL! Inscreva-se nos dois cursos e obtenha 20% de desconto.",
+                limited_slots_banner: "Atenção! As vagas são limitadas a 12 alunos para garantir um ensino de qualidade.",
+                courses_title: "Nossos Cursos - Módulo 1 (Iniciantes)", course_es_title: "Espanhol para Iniciantes", course_es_desc: "Aprenda o básico para se apresentar, ter conversas simples, se locomover pela cidade e muito mais. Perca o medo de falar.", course_fr_title: "Francês para Iniciantes", course_fr_desc: "Domine os fundamentos do francês para se comunicar em situações cotidianas, desde pedir em um restaurante até falar sobre seus hobbies.",
+                about_title: "Nossa Missão", about_text: "Na Fala com Frank, acreditamos que aprender um idioma é abrir uma porta para um novo mundo. Nossa missão é oferecer uma formação linguística acessível, flexível e, acima de tudo, humana. Queremos que você não apenas aprenda a falar, mas que se conecte com a cultura e as pessoas por trás do espanhol e do francês.",
+                form_title: "Formulário de Inscrição", form_subtitle: "Complete os passos para reservar sua vaga.",
+                slots_available_title: "Apresse-se! Vagas restantes:",
+                slots_full_title: "Vagas Esgotadas!", slots_full_text: "Todas as vagas para este módulo foram preenchidas. Obrigado pelo seu interesse! Deixe-nos seus dados e avisaremos assim que abrirmos um novo grupo.",
+                waitlist_submit: "Inscrever-me na Lista de Espera",
+                form_step1_title: "Passo 1: Seus Dados", form_name: "Nome Completo", form_email: "E-mail", form_phone: "Telefone (WhatsApp)", form_dob: "Data de Nascimento",
+                form_step2_title: "Passo 2: Escolha seus Cursos", form_select_lang: "Qual(is) idioma(s) você quer aprender?", lang_es: "Espanhol", lang_fr: "Francês", form_level: "Qual é o seu nível atual?", level_beginner: "Sou iniciante absoluto", level_basic: "Tenho conhecimentos básicos",
+                form_step3_title: "Passo 3: Escolha seu Horário",
+                form_step4_title: "Passo 4: Resumo e Pagamento", form_payment_method: "Escolha seu método de pagamento:",
+                form_next: "Próximo", form_prev: "Anterior", form_cancel: "Cancelar", form_confirm_payment: "Confirmar Pagamento",
+                conf_title: "Inscrição Concluída!", conf_subtitle: "Recebemos seus dados. Bem-vindo(a) à Fala com Frank!", conf_whatsapp: "Entrar no WhatsApp", conf_pdf: "Baixar PDF", conf_home_text: "Voltar ao Início",
+                review_form_title: "Deixe seu Comentário!", review_form_subtitle: "Se você já é ou foi nosso aluno, adoraríamos saber sua opinião.", review_name: "Seu Nome", review_comment: "Seu Comentário", review_submit: "Enviar Comentário",
+                footer_about_title: "Sobre Mim e Meu Método", footer_about_text: "Eu sou Francisco (Frank) Engonga. Como falante nativo, minha paixão é ensinar os idiomas como eles são vividos, não como são lidos em um livro. Meu método foca na conversação, confiança e aplicação prática. Meu objetivo é a sua fluência!",
+                footer_contact: "Contato", footer_location: "Localização", footer_schedule: "Horário", footer_days: "Segunda a Quinta", footer_rights: "Todos os direitos reservados.",
+                chat_title: "Assistente Virtual", chat_subtitle: "Como posso ajudar?", chat_placeholder: "Escreva sua mensagem...",
+            }
+        };
+
+        function setLanguage(lang) {
+            document.documentElement.lang = lang;
+            document.querySelectorAll('[data-translate-key]').forEach(el => {
+                const key = el.getAttribute('data-translate-key');
+                if (translations[lang] && translations[lang][key]) {
+                    const translation = translations[lang][key];
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                        el.placeholder = translation;
+                    } else {
+                        el.innerHTML = translation;
+                    }
+                }
+            });
+            document.querySelectorAll('.lang-switcher img').forEach(img => img.classList.remove('active'));
+            document.querySelector(`.lang-switcher img[alt*="${lang === 'es' ? 'Español' : (lang === 'fr' ? 'Français' : 'Português')}"]`).classList.add('active');
+            lucide.createIcons();
+        }
+
+        // --- REVIEWS LOGIC ---
+async function cargarResenas() {
+    const container = document.getElementById('reviews-container');
+    container.innerHTML = '<p class="text-center">Cargando reseñas...</p>'; // Mensaje de carga
+
+    try {
+        const response = await fetch('/api/reseñas');
+        const reseñas = await response.json();
+
+        container.innerHTML = ''; // Limpiar el contenedor
+
+        if (reseñas.length === 0) {
+            container.innerHTML = '<p class="text-center text-gray-500">Todavía no hay reseñas. ¡Sé el primero en dejar una!</p>';
+        } else {
+            reseñas.forEach(reseña => {
+                let starsHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    starsHTML += `<i data-lucide="star" class="${i <= reseña.rating ? 'text-yellow-400 fill-current' : 'text-gray-300'}"></i>`;
+                }
+
+                const reseñaHTML = `
+                    <div class="bg-gray-50 p-6 rounded-lg shadow-inner">
+                        <div class="flex justify-center mb-2">${starsHTML}</div>
+                        <p class="text-gray-600 italic">"${reseña.comentario}"</p>
+                        <p class="text-right font-bold mt-4">- ${reseña.nombre}</p>
+                    </div>
+                `;
+                container.innerHTML += reseñaHTML;
+            });
+            lucide.createIcons(); // Actualizar los iconos de estrellas
+        }
+    } catch (error) {
+        container.innerHTML = '<p class="text-center text-red-500">No se pudieron cargar las reseñas en este momento.</p>';
+        console.error("Error al cargar reseñas:", error);
+    }
+}
+        // --- SLOTS LOGIC ---
+
+        let availableSlots = 12; // Mantenemos un valor por defecto
+
+
+// --- CONSTANTES DE PAQUETES (para el frontend) ---
+const PACKAGES_INFO = {
+    online_grupal: { name: "Paquete Online Grupal", price: 1500, capacity: 7, advantages: "Flexibilidad total, comunidad de aprendizaje, más económico." },
+    presencial_grupal: { name: "Paquete Presencial Grupal", price: 2000, capacity: 4, advantages: "Interacción directa, grupos reducidos, corrección inmediata." },
+    privado_premium: { name: "Privado Premium", price: 3000, capacity: 1, advantages: "Total personalización, aprendizaje acelerado, horarios exclusivos." }
+};
+
+let slotsData = {}; // Guardará la info de las plazas del backend
+
+// --- LÓGICA DE PLAZAS Y FORMULARIO (NUEVA) ---
+// Reemplaza tu función updateSlotsAndPackages actual con esta nueva versión.
+async function updateSlotsAndPackages() {
+    const packageContainer = document.getElementById('package-options');
+    const loader = document.getElementById('packages-loader');
+    
+    // Asegurarse de que el loader esté visible al empezar.
+    loader.style.display = 'block';
+    packageContainer.innerHTML = ''; // Limpiar contenido previo, excepto el loader.
+    packageContainer.appendChild(loader);
+
+    try {
+        const response = await fetch('/api/plazas');
+        if (!response.ok) {
+            // Si el servidor responde pero con un error (ej: 404, 500)
+            throw new Error(`Error del servidor: ${response.statusText}`);
+        }
+        
+        slotsData = await response.json();
+        const { plazasOcupadas, limites } = slotsData;
+
+        // Ocultar el loader y limpiar el contenedor para los paquetes.
+        loader.style.display = 'none';
+        packageContainer.innerHTML = '';
+
+        // Actualizar contador total
+        const totalSlotsCounter = document.getElementById('total-slots-counter');
+        totalSlotsCounter.textContent = `${limites.total - plazasOcupadas.total}`;
+
+        // Generar las opciones de paquetes (sin cambios en esta parte)
+        for (const key in PACKAGES_INFO) {
+            const pkg = PACKAGES_INFO[key];
+            const ocupadas = plazasOcupadas[key] || 0;
+            const disponibles = pkg.capacity - ocupadas;
+            const isFull = disponibles <= 0;
+
+            const packageHTML = `
+                <label class="flex flex-col p-4 border rounded-lg cursor-pointer ${isFull ? 'bg-gray-200 opacity-50 cursor-not-allowed' : 'hover:bg-blue-50'}">
+                    <div class="flex items-center">
+                        <input type="radio" name="package" value="${key}" class="h-5 w-5 text-blue-600" ${isFull ? 'disabled' : ''}>
+                        <div class="ml-4 flex-grow">
+                            <h4 class="font-bold text-lg">${pkg.name}</h4>
+                            <p class="text-sm text-gray-600">${pkg.advantages}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-xl">${pkg.price} MZN</p>
+                            <p class="text-sm font-semibold ${isFull ? 'text-red-600' : 'text-green-600'}">
+                                ${isFull ? 'Agotado' : `¡${disponibles} plazas!`}
+                            </p>
+                        </div>
+                    </div>
+                </label>
+            `;
+            packageContainer.innerHTML += packageHTML;
+        }
+
+        // Si todas las plazas totales están ocupadas, mostrar lista de espera
+        if (plazasOcupadas.total >= limites.total) {
+            document.getElementById('inscripcion').style.display = 'none';
+            document.getElementById('waiting-list-section').classList.remove('hidden');
+        }
+
+    } catch (error) {
+        console.error("Error al actualizar paquetes:", error);
+        
+        // Ocultar el loader y mostrar el mensaje de error.
+        loader.style.display = 'none';
+        packageContainer.innerHTML = `
+            <div class="text-center py-10 bg-red-50 border border-red-200 rounded-lg">
+                <i data-lucide="alert-triangle" class="w-12 h-12 text-red-500 mx-auto"></i>
+                <h4 class="mt-4 font-bold text-red-700">No se pudieron cargar los paquetes</h4>
+                <p class="text-red-600 mt-2">Hubo un problema al conectar con el servidor.</p>
+                <button onclick="updateSlotsAndPackages()" class="mt-6 bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">
+                    Reintentar
+                </button>
+            </div>
+        `;
+        // Renderizar el icono de alerta
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    }
+}
+
+let currentStep = 1;
+let registrationData = {};
+
+// Reemplaza tu función nextStep actual con esta versión mejorada.
+function nextStep(step) {
+    // --- VALIDACIÓN DE PASOS ---
+    if (currentStep === 1 && !document.querySelector('input[name="package"]:checked')) {
+        alert('Por favor, selecciona un paquete.'); 
+        return;
+    }
+    if (currentStep === 2 && document.querySelectorAll('input[name="course"]:checked').length === 0) {
+        alert('Por favor, selecciona al menos un idioma.'); 
+        return;
+    }
+    if (currentStep === 3) {
+        const selectedPackage = document.querySelector('input[name="package"]:checked').value;
+        if (selectedPackage !== 'privado_premium') {
+            let allSchedulesSelected = true;
+            document.querySelectorAll('input[name="course"]:checked').forEach(c => {
+                if (!document.querySelector(`input[name="schedule_${c.value}"]:checked`)) allSchedulesSelected = false;
+            });
+            if (!allSchedulesSelected) { 
+                alert('Por favor, elige un horario para cada curso.'); 
+                return; 
+            }
+        }
+    }
+
+    // --- INICIO DE LA VALIDACIÓN MEJORADA (PASO 4) ---
+    if (currentStep === 4) {
+        const name = document.getElementById('name').value.trim();
+        const dob = document.getElementById('dob').value;
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+
+        // 1. Verificar que ningún campo esté en blanco.
+        if (!name || !dob || !email || !phone) {
+            alert('Por favor, completa todos tus datos personales. Ningún campo puede estar en blanco.');
+            return; // Detiene el avance si hay campos vacíos.
+        }
+
+        // 2. Validar formato de correo electrónico.
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            alert('Por favor, introduce un formato de correo electrónico válido (ej: tu@correo.com).');
+            return;
+        }
+
+        // 3. Validar formato de número de teléfono.
+        // Este regex busca un '+' opcional seguido de al menos 9 dígitos.
+        const phoneRegex = /^\+?[0-9]{9,}$/;
+        if (!phoneRegex.test(phone)) {
+            alert('Por favor, introduce un número de teléfono válido (al menos 9 dígitos).');
+            return;
+        }
+
+        // 4. Verificar la fecha de nacimiento.
+        const birthDate = new Date(dob);
+        const today = new Date();
+        
+        // Se calcula la fecha límite (hace 3 años desde hoy).
+        const minAgeDate = new Date(today.getFullYear() - 3, today.getMonth(), today.getDate());
+
+        // Comprueba si la fecha introducida es válida.
+        if (isNaN(birthDate.getTime())) {
+            alert('La fecha de nacimiento que has introducido no es válida.');
+            return;
+        }
+
+        // Comprueba si la fecha de nacimiento es posterior a la fecha límite (demasiado joven).
+        if (birthDate > minAgeDate) {
+            alert('Debes tener al menos 3 años para poder inscribirte.');
+            return; // Detiene el avance si no cumple la edad mínima.
+        }
+    }
+    // --- FIN DE LA VALIDACIÓN MEJORADA ---
+
+    // --- LÓGICA DE TRANSICIÓN ---
+    // Esta parte se ejecuta solo si todas las validaciones anteriores pasan.
+    if (step === 3) generateScheduleOptions();
+    if (step === 5) generateSummary();
+    
+    document.getElementById(`step-${currentStep}`).classList.remove('active');
+    currentStep = step;
+    document.getElementById(`step-${currentStep}`).classList.add('active');
+}
+
+function prevStep(step) {
+    document.getElementById(`step-${currentStep}`).classList.remove('active');
+    currentStep = step;
+    document.getElementById(`step-${currentStep}`).classList.add('active');
+}
+
+function generateScheduleOptions() {
+    const container = document.getElementById('schedule-options');
+    container.innerHTML = '';
+    const selectedPackage = document.querySelector('input[name="package"]:checked').value;
+    const selectedCourses = document.querySelectorAll('input[name="course"]:checked');
+
+    if (selectedPackage === 'privado_premium') {
+        container.innerHTML = '<div class="p-4 bg-yellow-100 text-yellow-800 rounded-lg">El horario para las clases privadas se coordinará personalmente contigo después de la inscripción.</div>';
+        return;
+    }
+
+    const scheduleMap = {
+        es: {
+            presencial_grupal: { time: "09:00 - 11:00", days: "Lunes y Miércoles" },
+            online_grupal: { time: "17:00 - 19:00", days: "Lunes y Miércoles" }
+        },
+        fr: {
+            presencial_grupal: { time: "09:00 - 11:00", days: "Martes y Jueves" },
+            online_grupal: { time: "17:00 - 19:00", days: "Martes y Jueves" }
+        }
+    };
+
+    selectedCourses.forEach(course => {
+        const lang = course.value;
+        const langName = lang === 'es' ? 'Español' : 'Francés';
+        const scheduleInfo = scheduleMap[lang][selectedPackage];
+        
+        container.innerHTML += `
+            <div>
+                <h4 class="font-semibold text-lg mb-2">Horario para ${langName} (${PACKAGES_INFO[selectedPackage].name})</h4>
+                <label class="flex items-center p-4 border rounded-lg bg-gray-100">
+                    <input type="radio" name="schedule_${lang}" value="${scheduleInfo.days}" data-time="${scheduleInfo.time}" class="h-5 w-5" checked readonly>
+                    <span class="ml-3">${scheduleInfo.days} (${scheduleInfo.time})</span>
+                </label>
+            </div>`;
+    });
+}
+
+function generateSummary() {
+    const selectedPackageKey = document.querySelector('input[name="package"]:checked').value;
+    const selectedPackageInfo = PACKAGES_INFO[selectedPackageKey];
+    
+    const coursesChecked = document.querySelectorAll('input[name="course"]:checked');
+    let coursesData = [];
+    let courseText = '';
+
+    coursesChecked.forEach(c => {
+        const lang = c.value === 'es' ? 'Español' : 'Francés';
+        let schedule = "A convenir";
+        let time = "";
+        if (selectedPackageKey !== 'privado_premium') {
+            const scheduleInput = document.querySelector(`input[name="schedule_${c.value}"]:checked`);
+            schedule = scheduleInput.value;
+            time = scheduleInput.dataset.time;
+        }
+        courseText += `<p><strong>Curso:</strong> ${lang} (${schedule} ${time})</p>`;
+        coursesData.push({ name: lang, schedule: schedule, time: time });
+    });
+
+    const subtotal = coursesChecked.length * selectedPackageInfo.price;
+    const discount = (coursesChecked.length === 2) ? subtotal * 0.20 : 0;
+    const total = subtotal - discount;
+
+    document.getElementById('summary').innerHTML = `
+        <p><strong>Paquete:</strong> ${selectedPackageInfo.name}</p>
+        <p><strong>Nombre:</strong> ${document.getElementById('name').value}</p>
+        <p><strong>Email:</strong> ${document.getElementById('email').value}</p>
+        <hr class="my-2">
+        ${courseText}
+        <hr class="my-2">
+        <p><strong>Subtotal:</strong> ${subtotal.toFixed(2)} MZN</p>
+        ${discount > 0 ? `<p class="text-green-600 font-semibold"><strong>Descuento (20%):</strong> -${discount.toFixed(2)} MZN</p>` : ''}
+        <p class="text-xl font-bold"><strong>Total a Pagar:</strong> ${total.toFixed(2)} MZN</p>
+    `;
+
+    registrationData = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        dob: document.getElementById('dob').value,
+        packageType: selectedPackageKey,
+        courses: coursesData,
+        subtotal, discount, total,
+        date: new Date().toLocaleString()
+    };
+}
+
+
+        // --- PDF GENERATION ---
+// --- PDF GENERATION (UPDATED FOR PACKAGES) ---
+function downloadPDF() {
+    // 1. Obtenemos los datos de la inscripción, incluyendo el tipo de paquete.
+    const doc = new jsPDF();
+    const { name, email, phone, dob, packageType, courses, subtotal, discount, total, paymentMethod } = registrationData;
+    
+    // Obtenemos la información completa del paquete desde nuestra constante
+    const packageInfo = PACKAGES_INFO[packageType];
+
+    // --- Cabecera y datos del cliente (sin cambios) ---
+    doc.setFontSize(22); doc.setFont(undefined, 'bold'); doc.setTextColor(0, 85, 164);
+    doc.text("Fala com Frank", 105, 20, null, null, "center");
+    doc.setFontSize(10); doc.setTextColor(100); doc.setFont(undefined, 'normal');
+    doc.text("Comprobante de Inscripción", 105, 28, null, null, "center");
+    
+    let y = 40;
+    doc.setFontSize(9); doc.setFont(undefined, 'bold'); doc.text("Emitido por:", 20, y);
+    doc.setFont(undefined, 'normal'); doc.text("Fala com Frank", 20, y + 5); doc.text("NUIT: 123456789 (Ejemplo)", 20, y + 10); doc.text("Rua Tenente General Matavele, N.º 27", 20, y + 15); doc.text("Maputo, Mozambique", 20, y + 20);
+    
+    const invoiceNumber = `INV-${Date.now().toString().slice(-6)}`;
+    doc.setFont(undefined, 'bold'); doc.text("Factura N°:", 140, y); doc.setFont(undefined, 'normal'); doc.text(invoiceNumber, 165, y);
+    doc.setFont(undefined, 'bold'); doc.text("Fecha:", 140, y + 5); doc.setFont(undefined, 'normal'); doc.text(new Date().toLocaleDateString('es-ES'), 165, y + 5);
+    
+    y += 30;
+    doc.setDrawColor(220, 220, 220); doc.line(20, y - 5, 190, y - 5);
+    doc.setFont(undefined, 'bold'); doc.text("Facturado a:", 20, y);
+    doc.setFont(undefined, 'normal'); doc.text(name, 20, y + 5); doc.text(email, 20, y + 10); doc.text(phone, 20, y + 15); doc.text(`Fecha de Nac.: ${dob}`, 20, y + 20);
+    
+    y += 30;
+
+    // --- Cuerpo de la factura (ACTUALIZADO) ---
+    doc.setFillColor(240, 240, 240); doc.rect(20, y - 5, 170, 10, 'F');
+    doc.setFont(undefined, 'bold'); doc.text("Descripción", 22, y); doc.text("Precio Unitario", 188, y, null, null, 'right');
+    y += 10; doc.line(20, y - 5, 190, y - 5);
+    doc.setFont(undefined, 'normal');
+
+    // 2. Iteramos sobre los cursos y mostramos la información del paquete
+    courses.forEach(course => {
+        const description = `Curso de ${course.name} (${packageInfo.name})`;
+        doc.text(description, 22, y);
+        // Usamos el precio del paquete, no un valor fijo
+        doc.text(`${packageInfo.price.toFixed(2)} MZN`, 188, y, null, null, 'right');
+        y += 7;
+        doc.setFontSize(8); doc.setTextColor(100);
+        doc.text(`Horario: ${course.schedule} (${course.time || 'a convenir'})`, 25, y);
+        y += 7;
+        doc.setFontSize(9); doc.setTextColor(0);
+    });
+
+    // --- Totales (sin cambios en la lógica, solo se asegura de usar los datos correctos) ---
+    y += 5; doc.line(120, y, 190, y); y += 5;
+    doc.setFont(undefined, 'normal'); doc.text("Subtotal:", 122, y); doc.text(`${subtotal.toFixed(2)} MZN`, 188, y, null, null, 'right'); y += 7;
+    if (discount > 0) { doc.text("Descuento (20%):", 122, y); doc.text(`-${discount.toFixed(2)} MZN`, 188, y, null, null, 'right'); y += 7; }
+    doc.setFont(undefined, 'bold'); doc.text("Total a Pagar:", 122, y); doc.text(`${total.toFixed(2)} MZN`, 188, y, null, null, 'right'); y += 10;
+    doc.setFont(undefined, 'bold'); doc.text("Método de Pago:", 20, y); doc.setFont(undefined, 'normal'); doc.text(paymentMethod || 'No especificado', 55, y);
+    
+    doc.setTextColor(150); doc.setFontSize(8); doc.text("¡Gracias por tu confianza! Nos vemos en clase.", 105, 280, null, null, 'center');
+    
+    doc.save(`recibo-FalaComFrank-${name.split(' ')[0]}.pdf`);
+}
+        
+        // --- STAR RATING (CORRECTED LOGIC) ---
+function setupStarRating() {
+    // Seleccionamos el contenedor y los iconos SVG que Lucide ya creó
+    const starRatingContainer = document.querySelector('.star-rating');
+    const starSvgs = starRatingContainer.querySelectorAll('svg');
+    const ratingInput = document.getElementById('rating-value');
+
+    // Usamos event delegation en el contenedor para más eficiencia
+    starRatingContainer.addEventListener('click', (event) => {
+        const star = event.target.closest('svg');
+        if (!star) return; // Si no se hizo clic en un icono, no hacer nada
+
+        // Encontramos el valor del rating por la posición del icono
+        let ratingValue = 0;
+        starSvgs.forEach((s, index) => {
+            if (s === star) {
+                ratingValue = index + 1;
+            }
+        });
+
+        if (ratingValue > 0) {
+            ratingInput.value = ratingValue;
+            updateStarAppearance(ratingValue);
+        }
+    });
+
+    function updateStarAppearance(rating) {
+        starSvgs.forEach((s, index) => {
+            if (index < rating) {
+                // Rellenar la estrella si está dentro de la valoración
+                s.classList.add('active');
+                s.style.fill = 'currentColor';
+            } else {
+                // Vaciar la estrella si está fuera de la valoración
+                s.classList.remove('active');
+                s.style.fill = 'none';
+            }
+        });
+    }
+}
+
+// --- REVIEW FORM SUBMISSION ---
+document.getElementById('review-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const reviewData = {
+        nombre: document.getElementById('review-name').value,
+        comentario: document.getElementById('review-text').value,
+        rating: document.getElementById('rating-value').value
+    };
+
+    if (reviewData.rating === "0") {
+        alert("Por favor, selecciona una calificación de estrellas.");
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/reseñas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(reviewData)
+        });
+        const result = await response.json();
+        alert(result.message); // Muestra el mensaje del servidor
+        
+        e.target.reset();
+        document.getElementById('rating-value').value = "0";
+        stars.forEach(s => s.classList.remove('active'));
+        lucide.createIcons();
+
+    } catch (error) {
+        alert('Hubo un problema al enviar tu reseña.');
+        console.error("Error al enviar reseña:", error);
+    }
+});
+        
+// --- PAYMENT LOGIC (CORRECTED WITH FINAL CONFIRMATION) ---
+const paymentModal = document.getElementById('payment-modal');
+const modalTitle = paymentModal.querySelector('#modal-title');
+const modalContent = paymentModal.querySelector('#modal-content');
+const paymentDetails = {
+    'eMola': '<h3>Pagar con eMola</h3><p>Número: <strong>867071721</strong></p><p>Nombre: <strong>Bienvenido Esono Engonga</strong></p><p>Por favor, realiza el pago y contacta a Frank para validarlo.</p>',
+    'Mpesa': '<h3>Pagar con M-Pesa</h3><p>Número: <strong>852282097</strong></p><p>Nombre: <strong>Francisco Mangue</strong></p><p>Por favor, realiza el pago y contacta a Frank para validarlo.</p>',
+    'Conta Movel': '<h3>Pagar con Conta Móvel</h3><p>Número: <strong>867071721</strong></p><p>Nombre: <strong>Bienvenido Esono Engonga</strong></p><p>Por favor, realiza el pago y contacta a Frank para validarlo.</p>',
+    'Standard Bank': '<h3>Transferencia Bancaria</h3><p>Banco: <strong>Standard Bank</strong></p><p>NIB: <strong>000301210828751100769</strong></p><p>Titular: <strong>Francisco Severino Engonga</strong></p><p>Por favor, realiza el pago y contacta a Frank para validarlo.</p>',
+    'PayPal': '<h3>Pagar con PayPal</h3><p>Serás redirigido a PayPal para completar el pago de forma segura.</p>'
+};
+
+let isProcessingPayment = false;
+
+// --- MODAL LOGIC (WITH LOCK RESET) ---
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.remove('active');
+    if (modalId === 'payment-modal') {
+        isProcessingPayment = false;
+        document.querySelectorAll('.payment-option').forEach(btn => {
+            btn.style.pointerEvents = 'auto';
+            btn.classList.remove('opacity-50');
+        });
+    }
+}
+
+// --- FINAL CONFIRMATION SCREEN LOGIC (IMPROVED FUNCTION) ---
+function showConfirmationScreen(message) {
+    const registrationForm = document.getElementById('registration-form');
+    const confirmationDiv = document.getElementById('confirmation');
+    const mainSection = document.getElementById('inscripcion');
+
+    // Ocultar el formulario de registro
+    registrationForm.style.display = 'none';
+    
+    // Mostrar el contenedor de confirmación usando clases de Tailwind
+    confirmationDiv.classList.remove('hidden');
+    confirmationDiv.classList.add('block');
+    
+    // Establecer el mensaje de notificación
+    const emailNotification = document.getElementById('email-notification');
+    emailNotification.textContent = message;
+
+    // ¡CRÍTICO! Volver a renderizar los iconos de Lucide para que se muestren en los botones.
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+
+    // Desplazar la vista a la sección de confirmación para una mejor experiencia de usuario.
+    mainSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// Esta función pre-registra la inscripción y devuelve el ID
+async function preRegisterAndGetId() {
+    try {
+        const response = await fetch('/api/inscripcion', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(registrationData),
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || "No se pudo pre-registrar la inscripción.");
+        }
+
+        const result = await response.json();
+        return result.inscripcionId;
+
+    } catch (error) {
+        alert(`Error: ${error.message}`);
+        return null;
+    }
+}
+
+// Nuevo listener para las opciones de pago
+document.querySelectorAll('.payment-option').forEach(option => {
+    option.addEventListener('click', async (event) => {
+        if (isProcessingPayment) return;
+        isProcessingPayment = true;
+
+        const clickedButton = event.currentTarget;
+        document.querySelectorAll('.payment-option').forEach(btn => {
+            btn.style.pointerEvents = 'none';
+            btn.classList.add('opacity-50');
+        });
+
+        try {
+            const method = clickedButton.dataset.method;
+            registrationData.paymentMethod = method;
+
+            const inscripcionId = await preRegisterAndGetId();
+
+            if (!inscripcionId) {
+                closeModal('payment-modal');
+                return;
+            }
+
+            registrationData.inscripcionId = inscripcionId;
+
+            modalTitle.textContent = `Pagar con ${method}`;
+            modalContent.innerHTML = paymentDetails[method];
+            const paypalContainer = document.getElementById('paypal-button-container');
+            const confirmButton = document.getElementById('modal-confirm');
+            paypalContainer.innerHTML = '';
+
+            if (method === 'PayPal') {
+                confirmButton.style.display = 'none';
+                renderPayPalButtons();
+            } else {
+                confirmButton.style.display = 'block';
+            }
+
+            openModal('payment-modal');
+        } catch (error) {
+            console.error("Error durante el clic en la opción de pago:", error);
+            alert("Ocurrió un error inesperado. Por favor, intenta de nuevo.");
+            closeModal('payment-modal');
+        }
+    });
+});
+
+// Listener para el botón de confirmación de pago MANUAL
+document.getElementById('modal-confirm').addEventListener('click', () => {
+    closeModal('payment-modal');
+    const message = `Se ha enviado un correo de confirmación a ${registrationData.email}. Por favor, realiza el pago y contacta a Frank para validarlo.`;
+    showConfirmationScreen(message);
+    updateSlotsAndPackages();
+});
+
+
+// Lógica para renderizar los botones de PayPal
+function renderPayPalButtons() {
+    paypal.Buttons({
+        createOrder: async function(data, actions) {
+            const response = await fetch('/api/payments/create-paypal-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    inscripcionId: registrationData.inscripcionId
+                }),
+            });
+            const order = await response.json();
+            return order.id;
+        },
+        onApprove: async function(data, actions) {
+            try {
+                const response = await fetch('/api/payments/capture-paypal-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ orderID: data.orderID }),
+                });
+
+                if (!response.ok) {
+                    const errorDetails = await response.json();
+                    throw new Error(errorDetails.error || 'El servidor no pudo confirmar el pago.');
+                }
+
+                const details = await response.json();
+
+                closeModal('payment-modal');
+                alert('¡Pago completado con éxito!');
+                
+                // Llamada a la nueva función para mostrar la pantalla final
+                const message = `Se ha enviado un correo de confirmación a ${registrationData.email}.`;
+                showConfirmationScreen(message);
+                
+                updateSlotsAndPackages();
+
+            } catch (error) {
+                console.error('Error en onApprove:', error);
+                alert(`Hubo un problema al procesar tu pago: ${error.message}`);
+                closeModal('payment-modal');
+            }
+        },
+        onCancel: function (data) {
+            console.log("Pago de PayPal cancelado.");
+            closeModal('payment-modal');
+        },
+        onError: function (err) {
+            console.error("Error de PayPal:", err);
+            alert("Ocurrió un error con PayPal. Por favor, intenta de nuevo.");
+            closeModal('payment-modal');
+        }
+    }).render('#paypal-button-container');
+}
+
+
+        
+document.getElementById('waiting-list-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const waitlistData = {
+        name: document.getElementById('waitlist-name').value,
+        email: document.getElementById('waitlist-email').value,
+        date: new Date().toLocaleString()
+    };
+
+    try {
+        await fetch('/api/lista-espera', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(waitlistData)
+        });
+        alert('¡Gracias! Te hemos añadido a la lista de espera y te contactaremos pronto.');
+        e.target.reset();
+    } catch (error) {
+        alert('Hubo un problema al conectar con el servidor.');
+    }
+});
+
+        // --- CHATBOT LOGIC ---
+        const chatbotToggle = document.getElementById('chatbot-toggle');
+        const chatbotWindow = document.getElementById('chatbot-window');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const chatSend = document.getElementById('chat-send');
+        let chatInitiated = false;
+
+        const faqs = {
+            es: {
+                "Precios y Descuento": "El Módulo 1 cuesta 2000 MZN por idioma. ¡Si te inscribes en español y francés juntos, obtienes un 20% de descuento y pagas solo 3200 MZN!",
+                "Horarios": "Las clases de español son lunes y miércoles, y las de francés son martes y jueves. Puedes elegir el turno de mañana (09:00-11:00) o el de tarde (17:00-19:00).",
+                "Métodos de Pago": "Aceptamos eMola, M-Pesa, Conta Movel, transferencia bancaria (Standard Bank) y PayPal. Verás los detalles al inscribirte.",
+                "Ubicación": "Las clases presenciales son en Polana Caniço A, Rua Tenente General Matavele, N.º 27, 2º piso. También hay opción online."
+            },
+            fr: {
+                "Prix et Réduction": "Le Module 1 coûte 2000 MZN par langue. Si vous vous inscrivez en espagnol et en français, vous bénéficiez d'une réduction de 20% et ne payez que 3200 MZN !",
+                "Horaires": "Les cours d'espagnol ont lieu les lundis et mercredis, et les cours de français les mardis et jeudis. Vous pouvez choisir le créneau du matin (09:00-11:00) ou de l'après-midi (17:00-19:00).",
+                "Méthodes de Paiement": "Nous acceptons eMola, M-Pesa, Conta Movel, virement bancaire (Standard Bank) et PayPal. Vous verrez les détails lors de l'inscription.",
+                "Emplacement": "Les cours en présentiel ont lieu à Polana Caniço A, Rua Tenente General Matavele, N.º 27, 2ème étage. Une option en ligne est également disponible."
+            },
+            pt: {
+                "Preços e Desconto": "O Módulo 1 custa 2000 MZN por idioma. Se você se inscrever em espanhol e francês juntos, ganha 20% de desconto e paga apenas 3200 MZN!",
+                "Horários": "As aulas de espanhol são às segundas e quartas-feiras, e as de francês às terças e quintas-feiras. Você pode escolher o turno da manhã (09:00-11:00) ou da tarde (17:00-19:00).",
+                "Métodos de Pagamento": "Aceitamos eMola, M-Pesa, Conta Movel, transferência bancária (Standard Bank) e PayPal. Você verá os detalhes ao se inscrever.",
+                "Localização": "As aulas presenciais são na Polana Caniço A, Rua Tenente General Matavele, N.º 27, 2º andar. Também há opção online."
+            }
+        };
+
+        function addMessage(text, sender, isHtml = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${sender}-message`;
+            if (isHtml) { messageDiv.innerHTML = text; } 
+            else { messageDiv.textContent = text; }
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function displayFaqs() {
+            const lang = document.documentElement.lang || 'es';
+            let faqHtml = translations[lang].chat_subtitle + '<br><br>Elige una opción o escribe tu pregunta:';
+            for (const q in faqs[lang]) {
+                faqHtml += `<button class="faq-button" onclick="handleFaqClick('${q}')">${q}</button>`;
+            }
+            addMessage(faqHtml, 'bot', true);
+        }
+        
+        function handleFaqClick(question) {
+            const lang = document.documentElement.lang || 'es';
+            addMessage(question, 'user');
+            setTimeout(() => addMessage(faqs[lang][question], 'bot'), 500);
+        }
+
+        function getBotResponse(userInput) {
+            const lang = document.documentElement.lang || 'es';
+            userInput = userInput.toLowerCase();
+            for (const q in faqs[lang]) {
+                const keywords = q.toLowerCase().split(' ').filter(w => w.length > 2);
+                if (keywords.some(word => userInput.includes(word))) {
+                    return faqs[lang][q];
+                }
+            }
+            return lang === 'es' ? "No he entendido bien tu pregunta. Para dudas más específicas, por favor, contacta directamente a Frank por WhatsApp o llamada al <strong>+258 85 228 2097</strong>." : "Je n'ai pas bien compris votre question. Pour des questions plus spécifiques, veuillez contacter directement Frank par WhatsApp ou par téléphone au <strong>+258 85 228 2097</strong>.";
+        }
+
+        function handleChatSubmit() {
+            const userInput = chatInput.value.trim();
+            if (userInput === "") return;
+            addMessage(userInput, 'user');
+            chatInput.value = "";
+            setTimeout(() => {
+                const botResponse = getBotResponse(userInput);
+                addMessage(botResponse, 'bot', true);
+            }, 600);
+        }
+
+        chatbotToggle.addEventListener('click', () => {
+            chatbotWindow.classList.toggle('open');
+            if (chatbotWindow.classList.contains('open') && !chatInitiated) {
+                chatMessages.innerHTML = '';
+                displayFaqs();
+                chatInitiated = true;
+            }
+        });
+        chatSend.addEventListener('click', handleChatSubmit);
+        chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleChatSubmit(); });
+
+        // --- SCROLL ANIMATION ---
+        function initializeScrollAnimation() {
+            const sections = document.querySelectorAll('.fade-in-section');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+            sections.forEach(section => observer.observe(section));
+        }
+
+        // --- INITIALIZE ON DOM LOAD ---
+        document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+     setupStarRating();
+    setLanguage('es');
+    initializeScrollAnimation();
+    updateSlotsAndPackages(); // <-- LLAMAR A LA NUEVA FUNCIÓN
+});
+    </script>
+</body>
+</html>
